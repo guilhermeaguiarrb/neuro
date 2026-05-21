@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuroanatomia Interativa</title>
+
+<style>
+:root {
+  --bg: #0b1020;
+  --bg2: #121a2d;
+  --bg3: #1a2540;
+  --line: #283655;
+  --text: #edf2ff;
+  --muted: #9db0d8;
+
+  --blue: #6ea8fe;
+  --purple: #d66bff;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --red: #fb7185;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background:
+    radial-gradient(circle at top right, rgba(110,168,254,.12), transparent 25%),
+    radial-gradient(circle at top left, rgba(214,107,255,.08), transparent 25%),
+    var(--bg);
+  color: var(--text);
+}
+
+/* progress */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0;
+  z-index: 9999;
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+}
+
+/* sidebar */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 290px;
+  height: 100vh;
+  overflow-y: auto;
+  background: rgba(18, 26, 45, 0.85);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid var(--line);
+  padding: 28px;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.logo span {
+  color: var(--blue);
+}
+
+.sidebar p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+  transition: .2s ease;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  color: white;
+  transform: translateX(4px);
+  border: 1px solid rgba(110,168,254,.35);
+}
+
+/* main */
+.main {
+  margin-left: 290px;
+  padding: 42px;
+  max-width: 1300px;
+}
+
+/* hero */
+.hero {
+  padding: 34px;
+  border-radius: 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.04),
+    rgba(255,255,255,.01)
+  );
+  border: 1px solid var(--line);
+  margin-bottom: 40px;
+}
+
+.hero-tag {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: var(--blue);
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 720px;
+  line-height: 1.7;
+}
+
+/* search */
+.search-wrap {
+  margin-top: 24px;
+  max-width: 520px;
+}
+
+.search {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #0f172a;
+  color: white;
+  font-size: 15px;
+}
+
+.search::placeholder {
+  color: #6b7ca5;
+}
+
+/* sections */
+.section {
+  margin-bottom: 70px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.section-num {
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.section h2 {
+  font-size: 30px;
+}
+
+/* cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+  gap: 18px;
+}
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px;
+  transition: .25s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(110,168,254,.45);
+}
+
+.card h3 {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.card p,
+.card li {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.card ul {
+  padding-left: 18px;
+}
+
+/* callouts */
+.callout {
+  margin: 22px 0;
+  padding: 18px 20px;
+  border-left: 4px solid var(--blue);
+  background: rgba(110,168,254,.08);
+  border-radius: 0 16px 16px 0;
+}
+
+.callout.red {
+  border-color: var(--red);
+  background: rgba(251,113,133,.08);
+}
+
+.callout.green {
+  border-color: var(--green);
+  background: rgba(74,222,128,.08);
+}
+
+.callout.yellow {
+  border-color: var(--yellow);
+  background: rgba(250,204,21,.08);
+}
+
+/* tables */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  margin-top: 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg2);
+}
+
+th {
+  background: var(--bg3);
+  color: white;
+  text-align: left;
+  padding: 16px;
+  font-size: 13px;
+}
+
+td {
+  padding: 16px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+}
+
+/* top button */
+.top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  border: none;
+  background: var(--blue);
+  color: white;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: none;
+}
+
+/* mobile */
+@media (max-width: 900px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+
+  .main {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .hero {
+    padding: 22px;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .nav a {
+    white-space: nowrap;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress" id="progress"></div>
+
+<aside class="sidebar">
+  <div class="logo">Luciana<span>App</span></div>
+
+  <p>
+    Resumo completo de neuroanatomia convertido do material para o MEU amor estudar.
+  </p>
+
+  <nav class="nav">
+    <a href="#aula1">Aula 1 — Citoarquitetura</a>
+    <a href="#aula2">Aula 2 — Brodmann</a>
+    <a href="#aula3">Aula 3 — Hierarquia</a>
+    <a href="#aula4">Aula 4 — Linguagem</a>
+    <a href="#aula5">Aula 5 — Vascularização</a>
+    <a href="#aula6">Aula 6 — Memória</a>
+    <a href="#aula7">Aula 7 — Emoções</a>
+  </nav>
+</aside>
+
+<main class="main">
+
+<section class="hero">
+  <div class="hero-tag">GUIA INTERATIVO</div>
+
+  <h1>
+    Neuroanatomia para
+    <span>prova e revisão</span>
+  </h1>
+
+  <p>
+    Navegue por aulas, busque termos, revise pontos críticos e transforme
+    seu resumo em uma experiência de estudo premium.
+  </p>
+
+  <div class="search-wrap">
+    <input
+      id="search"
+      class="search"
+      placeholder="Buscar hipocampo, AVC, Broca, dopamina..."
+    />
+  </div>
+</section>
+<section id="aula1" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 01</div>
+    <h2>Citoarquitetura Cortical</h2>
+  </div>
+
+  <div class="callout yellow">
+    <strong>Ponto-chave:</strong> 90% do córtex humano é neocórtex (isocórtex), com 6 camadas.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>O que é citoarquitetura?</h3>
+      <p>
+        Citoarquitetura é a organização celular do córtex cerebral,
+        observando principalmente os corpos neuronais da substância cinzenta.
+      </p>
+      <p>
+        Espessura média do córtex: <strong>2–5 mm</strong>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Critérios de classificação</h3>
+      <ul>
+        <li>Número de camadas</li>
+        <li>Critério filogenético (evolutivo)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Conceito importante</h3>
+      <p>
+        O cérebro não funciona em “gavetas”.
+        Funções emergem da conectividade entre áreas.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Camadas</th>
+          <th>Características</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Alocórtex</td>
+          <td>&lt; 6</td>
+          <td>Mais antigo evolutivamente</td>
+        </tr>
+        <tr>
+          <td>Neocórtex / Isocórtex</td>
+          <td>6</td>
+          <td>Funções cognitivas superiores</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="aula2" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 02</div>
+    <h2>Áreas de Brodmann</h2>
+  </div>
+
+  <div class="callout red">
+    <strong>Mais cobrado:</strong> número + localização + função.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>AB4</h3>
+      <p>
+        Giro pré-central
+      </p>
+      <p>
+        Área motora primária — inicia movimento voluntário.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>AB 3,1,2</h3>
+      <p>
+        Giro pós-central
+      </p>
+      <p>
+        Área somatossensorial primária.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>AB 44/45</h3>
+      <p>
+        Área de Broca
+      </p>
+      <p>
+        Produção da linguagem.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>AB 22</h3>
+      <p>
+        Área de Wernicke
+      </p>
+      <p>
+        Compreensão da linguagem.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>AB 17</h3>
+      <p>
+        Córtex visual primário
+      </p>
+      <p>
+        Processamento inicial da visão.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>AB 41/42</h3>
+      <p>
+        Córtex auditivo
+      </p>
+      <p>
+        Processamento auditivo primário.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Área</th>
+          <th>Localização</th>
+          <th>Função</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>4</td>
+          <td>Giro pré-central</td>
+          <td>Motor primário</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Pré-motor</td>
+          <td>Planejamento motor</td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td>Occipital</td>
+          <td>Visão primária</td>
+        </tr>
+        <tr>
+          <td>18/19</td>
+          <td>Occipital</td>
+          <td>Interpretação visual</td>
+        </tr>
+        <tr>
+          <td>44/45</td>
+          <td>Frontal inferior</td>
+          <td>Broca</td>
+        </tr>
+        <tr>
+          <td>22</td>
+          <td>Temporal superior</td>
+          <td>Wernicke</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="aula3" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 03</div>
+    <h2>Hierarquia Funcional do Córtex</h2>
+  </div>
+
+  <div class="callout">
+    Entender isso ajuda a interpretar afasias, agnosias, apraxias e AVCs.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Primário</h3>
+      <p>
+        Entrada e saída direta do sistema.
+      </p>
+      <ul>
+        <li>AB4</li>
+        <li>AB3/1/2</li>
+        <li>AB17</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Secundário</h3>
+      <p>
+        Planejamento e interpretação.
+      </p>
+      <ul>
+        <li>AB6</li>
+        <li>AB18/19</li>
+        <li>AB22</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Terciário</h3>
+      <p>
+        Associação multimodal.
+      </p>
+      <ul>
+        <li>Pré-frontal</li>
+        <li>Sistema límbico</li>
+        <li>Parieto-temporo-occipital</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout red">
+    <strong>Lesão no primário:</strong> perda direta da função.
+    <br>
+    <strong>Lesão no secundário:</strong> agnosia / apraxia.
+    <br>
+    <strong>Lesão no terciário:</strong> déficit executivo / memória / julgamento.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nível</th>
+          <th>Função</th>
+          <th>Lesão</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Primário</td>
+          <td>Recebe/executa</td>
+          <td>Perda funcional</td>
+        </tr>
+        <tr>
+          <td>Secundário</td>
+          <td>Interpreta</td>
+          <td>Agnosia / apraxia</td>
+        </tr>
+        <tr>
+          <td>Terciário</td>
+          <td>Integra</td>
+          <td>Déficit cognitivo</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="aula4" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 04</div>
+    <h2>Linguagem e Dominância Hemisférica</h2>
+  </div>
+
+  <div class="callout red">
+    <strong>Mais cobrado da disciplina:</strong>
+    Broca = produção | Wernicke = compreensão
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Área de Broca</h3>
+      <p><strong>AB 44/45</strong></p>
+      <p>Giro frontal inferior esquerdo.</p>
+      <p>Planejamento e produção da fala.</p>
+    </div>
+
+    <div class="card">
+      <h3>Área de Wernicke</h3>
+      <p><strong>AB 22</strong></p>
+      <p>Temporal superior esquerdo.</p>
+      <p>Compreensão da linguagem.</p>
+    </div>
+
+    <div class="card">
+      <h3>Dominância</h3>
+      <p>
+        Na maioria das pessoas, a linguagem está no hemisfério esquerdo.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Lesão</th>
+          <th>Como aparece</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Broca</td>
+          <td>AB 44/45</td>
+          <td>Entende, mas fala com dificuldade</td>
+        </tr>
+        <tr>
+          <td>Wernicke</td>
+          <td>AB 22</td>
+          <td>Fala fluentemente, mas sem sentido</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="aula5" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 05</div>
+    <h2>Vascularização e AVC</h2>
+  </div>
+
+  <div class="callout yellow">
+    Polígono de Willis = rede de segurança vascular.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>ACA</h3>
+      <p>Artéria cerebral anterior.</p>
+      <p>Face medial do hemisfério.</p>
+      <p>Afeta membro inferior.</p>
+    </div>
+
+    <div class="card">
+      <h3>ACM</h3>
+      <p>Artéria cerebral média.</p>
+      <p>Maior território.</p>
+      <p>Broca + Wernicke + face + braço.</p>
+    </div>
+
+    <div class="card">
+      <h3>ACP</h3>
+      <p>Artéria cerebral posterior.</p>
+      <p>Occipital.</p>
+      <p>Visão.</p>
+    </div>
+  </div>
+
+  <div class="callout red">
+    Lesões são cruzadas:
+    hemisfério esquerdo → lado direito do corpo.
+  </div>
+</section>
+
+<section id="aula6" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 06</div>
+    <h2>Memória e Aprendizado</h2>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Hipocampo</h3>
+      <p>Memória declarativa.</p>
+      <p>Consolidação.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pré-frontal</h3>
+      <p>Memória operacional.</p>
+      <p>Funções executivas.</p>
+    </div>
+
+    <div class="card">
+      <h3>LTP</h3>
+      <p>Potenciação de longa duração.</p>
+      <p>Base celular do aprendizado.</p>
+    </div>
+  </div>
+
+  <div class="callout green">
+    Sono + repetição + prática de recuperação = melhor consolidação.
+  </div>
+</section>
+
+<section id="aula7" class="section">
+  <div class="section-head">
+    <div class="section-num">AULA 07</div>
+    <h2>Emoções e Sistema Límbico</h2>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Amígdala</h3>
+      <p>Centro do medo.</p>
+      <p>Resposta emocional rápida.</p>
+    </div>
+
+    <div class="card">
+      <h3>Hipotálamo</h3>
+      <p>Controle autonômico.</p>
+      <p>Hormônios, fome, sede, temperatura.</p>
+    </div>
+
+    <div class="card">
+      <h3>Dopamina</h3>
+      <p>Motivação e recompensa.</p>
+      <p>Relacionada a vício.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pré-frontal</h3>
+      <p>Freio emocional.</p>
+      <p>Controle inibitório.</p>
+    </div>
+  </div>
+
+  <div class="callout red">
+    Amígdala acelera.
+    Pré-frontal freia.
+  </div>
+</section>
+
+<button class="top-btn" id="topBtn">↑</button>
+
+</main>
+
+<script>
+const search = document.getElementById('search');
+
+search.addEventListener('input', function(e) {
+  const q = e.target.value.toLowerCase();
+
+  document.querySelectorAll('.section').forEach(section => {
+    const visible = section.textContent.toLowerCase().includes(q);
+    section.style.display = visible ? 'block' : 'none';
+  });
+});
+
+const progress = document.getElementById('progress');
+const topBtn = document.getElementById('topBtn');
+
+window.addEventListener('scroll', () => {
+  const winScroll = document.documentElement.scrollTop;
+  const height =
+    document.documentElement.scrollHeight -
+    document.documentElement.clientHeight;
+
+  const scrolled = (winScroll / height) * 100;
+
+  progress.style.width = scrolled + "%";
+
+  topBtn.style.display = scrolled > 10 ? 'block' : 'none';
+});
+
+topBtn.addEventListener('click', () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+});
+</script>
+
+</body>
+</html>
